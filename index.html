@@ -30,15 +30,6 @@
         .feature-item:nth-child(1) { animation-delay: 0.4s; }
         .feature-item:nth-child(2) { animation-delay: 0.5s; }
         .feature-item:nth-child(3) { animation-delay: 0.6s; }
-        /* Locked state for Telegram button */
-        #tgBtn.locked {
-            background: #9ca3af !important;
-            background-image: none !important;
-            box-shadow: none !important;
-            transform: none !important;
-            cursor: not-allowed;
-            -webkit-tap-highlight-color: transparent;
-        }
     </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -59,7 +50,7 @@ src="https://www.facebook.com/tr?id=1210590321625347&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
 </head>
 <body class="min-h-screen bg-gradient-to-br from-blue-400 to-cyan-500 p-5 relative overflow-x-hidden">
-    
+
     <!-- Animated Background -->
     <div class="fixed inset-0 pointer-events-none animate-float">
         <div class="absolute top-[30%] left-[20%] w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
@@ -69,13 +60,13 @@ src="https://www.facebook.com/tr?id=1210590321625347&ev=PageView&noscript=1"
     <div class="max-w-md mx-auto relative z-10">
         <!-- Main Card -->
         <div class="bg-white/95 backdrop-blur-xl rounded-3xl p-5 mb-5 shadow-2xl animate-slideUp">
-            
+
             <!-- Profile Header -->
             <div class="text-center mb-2.5">
                 <div class="relative inline-block mb-5">
-                    <img 
-                        src="profile.jpg" 
-                        alt="Profile" 
+                    <img
+                        src="profile.jpg"
+                        alt="Profile"
                         class="w-28 h-28 rounded-full border-4 border-blue-500 object-cover shadow-lg shadow-blue-500/40 transition-transform duration-300 hover:scale-105"
                     />
                     <div class="absolute bottom-2 right-2 w-6 h-6 bg-green-500 rounded-full border-4 border-white animate-pulse-ring"></div>
@@ -106,17 +97,16 @@ src="https://www.facebook.com/tr?id=1210590321625347&ev=PageView&noscript=1"
                 </div>
             </div>
 
-            <!-- CTA Button (locked until verified; no link in markup) -->
-            <a 
+            <!-- CTA Button -->
+            <a
                 id="tgBtn"
-                role="button"
-                aria-disabled="true"
-                class="locked flex justify-center items-center gap-3 bg-gradient-to-r from-blue-500 to-cyan-600 text-white px-9 py-5 rounded-2xl font-extrabold text-[15px] no-underline shadow-lg shadow-blue-500/50 transition-all duration-300 mb-6 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/70 active:-translate-y-0.5"
+                href="https://telegram.me/+py6pfts-wIQ1Yzc1"
+                class="flex justify-center items-center gap-3 bg-gradient-to-r from-blue-500 to-cyan-600 text-white px-9 py-5 rounded-2xl font-extrabold text-[15px] no-underline shadow-lg shadow-blue-500/50 transition-all duration-300 mb-6 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/70 active:-translate-y-0.5"
             >
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161l-1.894 8.927c-.141.637-.516.793-1.046.494l-2.888-2.13-1.393 1.34c-.154.154-.283.283-.581.283l.207-2.958 5.338-4.824c.232-.207-.051-.322-.36-.115L8.893 13.617l-2.846-.891c-.619-.194-.632-.619.13-.916l11.12-4.286c.516-.194.968.115.799.916z"/>
                 </svg>
-                <span id="tgLabel">PLEASE WAIT...</span>
+                <span>Join Telegram Channel</span>
             </a>
 
             <!-- Features Grid -->
@@ -149,91 +139,16 @@ src="https://www.facebook.com/tr?id=1210590321625347&ev=PageView&noscript=1"
     </div>
 
 <script>
-(function () {
-    var btn = document.getElementById('tgBtn');
-    var label = document.getElementById('tgLabel');
-    if (!btn || !label) return;
-
-    // Link is assembled only after verification passes
-    var parts = ['https://', 'telegram.me/', '+py6pfts-wIQ1Yzc1'];
-
-    var MIN_MS = 3000, MOVES_NEEDED = 6, CLICK_DELAY = 400;
-    var timeOk = false, interacted = false, unlocked = false, busy = false;
-    var moves = 0, unlockedAt = 0;
-
-    // ---- Bot / headless detection ----
-    function isBot() {
-        try {
-            var ua = navigator.userAgent || '';
-            if (navigator.webdriver) return true;
-            if (/HeadlessChrome|PhantomJS|bot|crawl|spider|slurp|curl|wget|python|java\/|selenium|puppeteer|playwright|lighthouse|facebookexternalhit|node-fetch|httpclient/i.test(ua)) return true;
-            if (window.callPhantom || window._phantom || window.__nightmare) return true;
-            if (!navigator.languages || navigator.languages.length === 0) return true;
-        } catch (e) {}
-        return false;
-    }
-    var bot = isBot();
-
-    function setLabel(t) { label.textContent = t; }
-
-    function refresh() {
-        if (bot || unlocked) return;
-        if (timeOk && interacted) {
-            unlocked = true;
-            unlockedAt = Date.now();
-            btn.href = parts.join('');
-            btn.removeAttribute('aria-disabled');
-            btn.classList.remove('locked');
-            setLabel('Join Telegram Channel');
-        } else if (timeOk) {
-            setLabel('SCROLL OR TAP TO CONTINUE');
-        } else {
-            setLabel('PLEASE WAIT...');
+// Fire the Meta "Lead" event once per session on click, then let the link open normally.
+document.getElementById('tgBtn').addEventListener('click', function () {
+    try {
+        if (!sessionStorage.getItem('tg_lead_sent')) {
+            sessionStorage.setItem('tg_lead_sent', '1');
+            if (typeof fbq === 'function') fbq('track', 'Lead');
         }
-    }
-
-    if (bot) return; // stays locked permanently, no link ever added
-
-    setTimeout(function () { timeOk = true; refresh(); }, MIN_MS);
-
-    // ---- Real interaction (trusted events only) ----
-    function mark(e) {
-        if (!e.isTrusted) return;
-        interacted = true;
-        refresh();
-    }
-    window.addEventListener('touchstart', mark, { passive: true });
-    window.addEventListener('scroll', mark, { passive: true });
-    window.addEventListener('keydown', mark);
-    window.addEventListener('mousemove', function (e) {
-        if (!e.isTrusted) return;
-        if (++moves >= MOVES_NEEDED) mark(e);
-    }, { passive: true });
-
-    // ---- Click handling ----
-    btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        if (!e.isTrusted || !unlocked || busy) return;
-        // ignore the same tap that unlocked the button (accidental taps)
-        if (Date.now() - unlockedAt < CLICK_DELAY) return;
-        busy = true;
-
-        try {
-            if (!sessionStorage.getItem('tg_lead_sent')) {
-                sessionStorage.setItem('tg_lead_sent', '1');
-                if (typeof fbq === 'function') fbq('track', 'Lead');
-            }
-        } catch (err) {
-            // sessionStorage blocked: skip Lead rather than risk duplicates
-        }
-
-        setTimeout(function () { window.location.href = parts.join(''); }, 250);
-    });
-})();
+    } catch (err) {}
+});
 </script>
 
 </body>
 </html>
-<!-- <div class="footer-cta">
-    <p>advertise by marketingjassoos</p>
-</div> -->
